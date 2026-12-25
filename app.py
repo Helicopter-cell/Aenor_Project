@@ -7,7 +7,6 @@ from flask import Flask
 from dotenv import load_dotenv
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from extensions import csrf, limiter

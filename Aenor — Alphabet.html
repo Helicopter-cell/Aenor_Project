@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alphabet de fil de l’Aënor</title>
+<style>
+:root{--bg:#f3eee3;--fg:#241d14;--mut:#6b5f4d;--card:#fbf8f1;--ln:#cfc4ad;--ac:#8a3b1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130e;--fg:#eadfc8;--mut:#a39880;--card:#201a13;--ln:#3b3226;--ac:#d98a5f}}
+:root[data-theme="dark"]{--bg:#17130e;--fg:#eadfc8;--mut:#a39880;--card:#201a13;--ln:#3b3226;--ac:#d98a5f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:980px;margin:auto;padding:24px 18px 48px}
+h1{font-weight:400;letter-spacing:.04em;margin:0 0 4px}h2{font-weight:400;border-bottom:1px solid var(--ln);padding-bottom:4px;margin-top:36px}
+h3{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ac);margin:22px 0 8px;font-weight:400}
+.mut{color:var(--mut)}ol li{margin:6px 0}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.pr{display:flex;gap:6px;border:1px solid var(--ln);padding:6px;border-radius:2px}
+.c{background:var(--card);border:1px solid var(--ln);width:150px;padding:8px;font-size:.78rem;line-height:1.35}
+.c svg{width:100%;height:auto;display:block;color:var(--fg)}
+.c b{font-size:1.2rem;color:var(--ac)}.c i{color:var(--mut);font-style:normal}
+svg path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:square;stroke-linejoin:miter}
+details{margin-top:4px}summary{cursor:pointer;color:var(--mut)}
+code{display:block;font:11px/1.3 monospace;word-break:break-all;margin-top:3px;user-select:all}
+.w{margin:14px 0}.w svg{height:90px;width:auto;max-width:100%;display:block;color:var(--fg)}
+@media(max-width:560px){.c{width:calc(50% - 6px)}.pr{width:100%}.pr .c{width:50%}}
+</style></head><body><main>
+<h1>Aënor — alphabet de fil</h1>
+<p class="mut">32 lettres, lecture de gauche à droite. Chaque tracé est un <code style="display:inline">&lt;path d="…"/&gt;</code> dans <code style="display:inline">viewBox="0 0 100 100"</code>, à rendre avec <code style="display:inline">fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"</code>.</p>
+<h2>Principes de construction</h2>
+<ol>
+<li><b>Le fil</b> (<i>tirel</i>). Une ligne continue à mi-hauteur (y = 50) traverse chaque glyphe de x = 0 à x = 100. Tous les glyphes s’enchaînent par ce point d’entrée et de sortie : un mot est un fil ininterrompu, l’espace est un fil coupé.</li>
+<li><b>Voyelles = nœuds</b> (<i>tirmèl</i>). Un losange serré sur le fil. Tige vers le haut = voyelle antérieure, vers le bas = postérieure. Longueur de la tige = fermeture : longue (i, u), moyenne (e, o), courte (è). Nœud nu = ë, le neutre. <b>a</b> = tiges courtes haut et bas (ouverte des deux côtés). <b>ö</b> = e + o (antérieure arrondie).</li>
+<li><b>Consonnes = tige oblique</b> (pente 1/6) qui traverse le fil. Oblique, elle ne se confond jamais avec les tiges verticales des voyelles. Le <b>lieu d’articulation</b> est la hauteur d’attache de la branche, des lèvres (haut) à la gorge (bas) : y = 14 labial, 26 dental, 38 alvéolaire, 62 post-alvéolaire, 74 vélaire.</li>
+<li><b>Manière = forme de la branche</b> : barre (occlusive), oblique (fricative), barre + oblique (affriquée), barre retournée vers l’arrière (nasale), barre des deux côtés (latérale), zigzag (vibrante), courbe douce (glissante).</li>
+<li><b>Voisement = pied.</b> Une barre de base de 16 « pose » la tige : la voix pèse. Une sourde garde la tige nue. Les sonantes sont toujours voisées, donc toujours avec pied. Une paire sourde/sonore est donc identique, à un pied près.</li>
+<li><b>Aucun trait gratuit.</b> Chaque segment est un lieu, une manière, un voisement ou la liaison du fil. Les lettres qui n’ont pas de partenaire (dj, =, x) gardent leur case : tʃ serait dj sans pied, ð serait = avec pied, ɣ serait x avec pied.</li>
+</ol>
+<div id="sheet"></div>
+<h2>Exemples</h2>
+<div id="words"></div>
+</main>
+<script>
+const T="M0 50H100",S="M44 14L56 86",F="M48 86h16",K="M50 42L58 50L50 58L42 50Z";
+const A={lab:[44,14],den:[46,26],alv:[48,38],pal:[52,62],vel:[54,74]};
+const B={stop:[0,"h22"],fric:[0,"l22 -10"],aff:[0,"h12l12 -8"],nas:[0,"h-22"],lat:[-22,"h44"],trill:[0,"l5 -7l5 7l5 -7l5 7"],glide:[0,"q11 10 22 0"]};
+const PN={lab:"labial (y 14)",den:"dental (y 26)",alv:"alvéolaire (y 38)",pal:"post-alvéolaire (y 62)",vel:"vélaire (y 74)"};
+const MN={stop:"occlusive : barre pleine",fric:"fricative : oblique, l’air s’échappe",aff:"affriquée : barre puis oblique",nas:"nasale : barre retournée vers l’arrière",lat:"latérale : barre des deux côtés",trill:"vibrante : zigzag",glide:"glissante : courbe douce"};
+const G={};
+function C(ch,ipa,pl,mn,v){const[x,y]=A[pl],b=B[mn];G[ch]={ipa,d:T+S+"M"+(x+b[0])+" "+y+b[1]+(v?F:""),why:PN[pl]+" · "+MN[mn]+(v?" · pied : voisée":" · sans pied : sourde")}}
+function V(ch,ipa,up,dn,why){G[ch]={ipa,d:T+K+(up?"M50 42V"+(42-up):"")+(dn?"M50 58V"+(58+dn):""),why}}
+V("a","a",8,8,"nœud + tiges courtes haut et bas : ouverte");
+V("e","e",16,0,"nœud + tige moyenne haut : antérieure mi-fermée");
+V("è","ɛ",8,0,"nœud + tige courte haut : antérieure mi-ouverte");
+V("ë","ə",0,0,"nœud nu : le neutre");
+V("i","i",24,0,"nœud + tige longue haut : antérieure fermée");
+V("o","o",0,16,"nœud + tige moyenne bas : postérieure mi-fermée");
+V("ö","ø",16,16,"e + o : antérieure arrondie");
+V("u","u",0,24,"nœud + tige longue bas : postérieure fermée");
+C("p","p","lab","stop",0);C("b","b","lab","stop",1);
+C("t","t","alv","stop",0);C("d","d","alv","stop",1);
+C("c","k","vel","stop",0);C("g","g","vel","stop",1);
+C("f","f","lab","fric",0);C("v","v","lab","fric",1);
+C("s","s","alv","fric",0);C("z","z","alv","fric",1);
+C("§","ʃ","pal","fric",0);C("j","ʒ","pal","fric",1);
+C("ts","ts","alv","aff",0);C("dz","dz","alv","aff",1);
+C("dj","dʒ","pal","aff",1);C("=","θ","den","fric",0);C("x","x","vel","fric",0);
+G["/"]={ipa:"ʔ",d:T+S,why:"tige nue : un arrêt, sans lieu ni manière"};
+C("m","m","lab","nas",1);C("n","n","alv","nas",1);C("µ","ɲ","pal","nas",1);
+C("l","l","alv","lat",1);C("r","r","alv","trill",1);C("y","j","pal","glide",1);
+const secs=[
+["Voyelles : les nœuds",[["a"],["e"],["è"],["ë"],["i"],["o"],["ö"],["u"]]],
+["Paires sourde / sonore",[["p","b"],["t","d"],["c","g"],["f","v"],["s","z"],["§","j"],["ts","dz"]]],
+["Sans partenaire attesté, cases réservées",[["dj"],["="],["x"],["/"]]],
+["Sonantes (toujours voisées)",[["m","n","µ"],["l","r","y"]]]];
+const card=ch=>{const g=G[ch];return `<div class="c"><svg viewBox="0 0 100 100"><path d="${g.d}"/></svg><b>${ch}</b> <i>/${g.ipa}/</i><br>${g.why}<details><summary>tracé</summary><code>&lt;path d="${g.d}"/&gt;</code></details></div>`};
+document.getElementById("sheet").innerHTML=secs.map(([t,gs])=>`<h3>${t}</h3><div class="grid">${gs.map(p=>`<div class="pr">${p.map(card).join("")}</div>`).join("")}</div>`).join("");
+const words=[[["a","ë","n","o","r"],"Aënor","la langue"],[["t","i","r","e","l"],"tirel","fil"],[["§","y","e","r"],"§yer","feu"]];
+document.getElementById("words").innerHTML=words.map(([ls,w,m])=>`<div class="w"><svg viewBox="0 0 ${100*ls.length} 100">${ls.map((l,i)=>`<path transform="translate(${100*i} 0)" d="${G[l].d}"/>`).join("")}</svg><span class="mut"><b style="color:var(--fg)">${w}</b> (${m}) = ${ls.join(" · ")}</span></div>`).join("");
+</script></body></html>
