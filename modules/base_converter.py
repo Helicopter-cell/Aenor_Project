@@ -12,10 +12,8 @@ _BASE12_PATTERN = re.compile(
     rf"(?:[,.](?P<fraction>[{re.escape(BASE12_DIGITS)}]+))?"
 )
 
-# Configure only verified equivalences:
-# "SI abbreviation": {"aenor_unit": "Aënor unit", "si_per_aenor": "factor"}
-# `si_per_aenor` means how many units of the SI abbreviation equal one Aënor unit.
-# Example shape only: {"km": {"aenor_unit": "...", "si_per_aenor": "1"}}
+# Seules les équivalences vérifiées sont configurées.
+# Format : unité SI -> unité Aënor et nombre d'unités SI par unité Aënor.
 UNIT_CONVERSIONS: Dict[str, Dict[str, str]] = {}
 
 

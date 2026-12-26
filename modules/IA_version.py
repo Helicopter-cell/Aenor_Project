@@ -38,6 +38,5 @@ def nettoyer_fichier():
     except Exception as e:
         print(f"\nErreur : une erreur est survenue : {e}")
 
-# Exécution du script
 if __name__ == "__main__":
     nettoyer_fichier()

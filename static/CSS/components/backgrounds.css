@@ -1,4 +1,4 @@
-/* Keep the persistent ornament behind the Swup content but above the aurora. */
+/* Garde le grain fixe au-dessus du contenu Swup et les autres ornements sous celui-ci. */
 #swup {
     position: relative;
     z-index: 1;

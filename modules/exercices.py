@@ -1,7 +1,3 @@
-# =============================
-# exercices.py
-# =============================
-
 import random
 
 PHRASES = [
@@ -73,6 +69,6 @@ PHRASES = [
 
 def get_random_phrase():
     if not PHRASES:
-        return None  # sécurité
+        return None
 
     return random.choice(PHRASES)

@@ -9,7 +9,6 @@ import markdown
 from bs4 import BeautifulSoup
 from modules.utils import get_path
 
-# 1. Vérification et installation automatique des bibliothèques requises
 REQUIRED_PACKAGES = {
     "markdown": "markdown",
     "bs4": "beautifulsoup4"
@@ -34,10 +33,10 @@ def proteger_asterisques_dans_brackets(texte):
     """
     def repl(match):
         contenu_interne = match.group(1)
-        # On remplace l'astérisque seulement dans cette zone
         contenu_protege = contenu_interne.replace("*", "AENORASTERISK")
         return f"[[{contenu_protege}]]"
 
+    # Ce motif ne traverse pas les retours à la ligne : les exemples [[...]] restent sur une ligne.
     return re.sub(r'\[\[(.*?)\]\]', repl, texte)
 
 
@@ -49,7 +48,6 @@ def formater_aenor(html_content):
         if "[[" in html_content:
             html_content = re.sub(r'\[\[(.*?)\]\]', r'<b class="exemple-grammaire">\1</b>', html_content)
         
-        # Restaure les astérisques uniquement là où ils ont été protégés
         html_content = html_content.replace("AENORASTERISK", "*")
         
     except Exception as e:
@@ -129,43 +127,34 @@ def generer_template_flask(fichier_md=None, fichier_html=None):
     with open(fichier_md, "r", encoding="utf-8") as f:
         texte_markdown = f.read()
 
-    # --- ÉTAPE 0 : SUPPRESSION DES SYMBOLES £$ ---
     print("Suppression des symboles £$...")
     texte_markdown = texte_markdown.replace("£$", "")
 
-    # --- ÉTAPE A : PROTECTION CIBLÉE ---
     print("Protection ciblée des astérisques dans les exemples [[...]]...")
     texte_markdown_protege = proteger_asterisques_dans_brackets(texte_markdown)
 
-    # --- ÉTAPE B : CONVERSION EN HTML ---
     print("Conversion du Markdown...")
     extensions_md = ['extra', 'sane_lists', 'nl2br']
     corps_html = markdown.markdown(texte_markdown_protege, extensions=extensions_md)
 
-    # --- ÉTAPE C : FORMATAGE ET RESTAURATION ---
     print("Formatage de l'Aënor et restauration des astérisques...")
     corps_html = formater_aenor(corps_html)
 
-    # --- ÉTAPE D : STRUCTURATION DES SECTIONS ---
     print("Transformation des titres en accordéons imbriqués...")
     corps_html = construire_accordeons(corps_html)
 
-    # --- ÉTAPE E : STRUCTURATION VISUELLE ---
     print("Mise en forme visuelle du code HTML...")
     try:
         soup = BeautifulSoup(corps_html, "html.parser")
         html_structure = soup.prettify()
 
-        # Nettoyage des lignes vides générées par le parser
         lignes_propres = [ligne for ligne in html_structure.splitlines() if ligne.strip()]
 
-        # Indentation de 4 espaces pour s'aligner dans la balise <div>
         html_indente = "\n".join("    " + ligne for ligne in lignes_propres)
     except Exception as e:
         print(f"[Attention] Impossible de structurer l'HTML : {e}. Utilisation du code brut.")
         html_indente = "\n    " + corps_html.replace("\n", "\n    ")
 
-    # Étape 4 : Structuration pour Jinja2 / Flask
     template_flask = f"""{{% extends 'base.html' %}}
 
 {{% block content %}}
@@ -201,7 +190,6 @@ def generer_template_flask(fichier_md=None, fichier_html=None):
 </script>
 {{% endblock %}}"""
 
-    # Création du dossier de destination s'il n'existe pas
     dossier_destination = os.path.dirname(fichier_html)
     if dossier_destination and not os.path.exists(dossier_destination):
         os.makedirs(dossier_destination)

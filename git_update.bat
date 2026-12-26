@@ -5,7 +5,7 @@ powershell -Command "git add ."
 echo git add. effectué !
 pause
 
-powershell -Command "git commit -m 'ae_2.4 | préparation à une refonte visuelle globale (encore)'"
+powershell -Command "git commit -m 'ae_2.4 | refonte visuelle globale (encore)'"
 echo git commit effectué !
 pause
 

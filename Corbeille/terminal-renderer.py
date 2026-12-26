@@ -35,7 +35,7 @@ CHARS = ".,-~:;=!*#$@"
 # --- Paramètres de la pyramide et de la caméra ---
 PYRAMID_HEIGHT = 12
 DISTANCE = 60
-K1 = 32  # constante de projection, mise à l'échelle avec WIDTH/HEIGHT
+K1 = 32  # constante de projection adaptée à la zone WIDTH x HEIGHT
 
 # --- Source de lumière fixe, exprimée dans l'espace de la caméra ---
 _light = (0.0, 1.0, -1.0)
@@ -149,7 +149,6 @@ def render_frame():
     sys.stdout.write("\x1b[H" + frame)
     sys.stdout.flush()
 
-    # Incrémentation de la rotation
     A += 0.03
     B += 0.02
     C += 0.015

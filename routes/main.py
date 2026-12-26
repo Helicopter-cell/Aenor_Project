@@ -29,10 +29,6 @@ def historique():
         ).fetchall()
     return render_template('historique.html', traductions=traductions, exercices=exercices)
 
-# =============================
-# ROUTES - PAGES PRINCIPALES
-# =============================
-
 @main_bp.route('/')
 def index():
     return render_template('index.html')

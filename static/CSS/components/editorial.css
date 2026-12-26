@@ -1,0 +1,90 @@
+/* Thème éditorial importé en dernier ; retirer son @import de main.css pour le désactiver. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..600&family=Hanken+Grotesk:wght@400..700&display=swap");
+
+:root {
+    --font-body: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+    --color-text-muted: #B4C2B9;
+    --color-surface: #0B1711;
+    --color-surface-raised: #0F1E16;
+    --color-border: rgb(var(--rgb-snow) / .08);
+    --line-copper: rgb(var(--rgb-copper) / .15);
+    --ease-crisp: cubic-bezier(.16, 1, .3, 1);
+    --shadow-card: none;
+    --shadow-elevated: none;
+    --shadow-glow-copper: none;
+    --shadow-glow-copper-strong: none;
+    color-scheme: dark;
+}
+body {
+    font-family: var(--font-body);
+    background: radial-gradient(60rem 40rem at 90% -10%, rgb(var(--rgb-forest) / .35), transparent 70%),
+        radial-gradient(50rem 40rem at -10% 100%, rgb(var(--rgb-earth) / .18), transparent 70%),
+        var(--color-midnight) fixed;
+}
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+.card-kicker, .home-eyebrow {
+    font-family: var(--font-body);
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+/* Désactive les effets décoratifs et le verre, tout en conservant un grain discret. */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.ambient-curves, .ambient-ink-dust, .card::before, .card-admin::before { display: none !important; }
+.ambient-grain { opacity: .025 !important; pointer-events: none !important; }
+
+.card, .card-admin {
+    background: var(--color-surface);
+    border: 1px solid var(--line-copper);
+    border-radius: 4px;
+    box-shadow: none;
+    transition: border-color .35s var(--ease-crisp), background-color .35s var(--ease-crisp);
+}
+.card-link:hover .card, .card-link:focus-visible .card {
+    transform: none;
+    box-shadow: none;
+    background: var(--color-surface-raised);
+    border-color: var(--color-copper);
+}
+/* .site-header { background: var(--color-midnight); border-color: var(--color-border); box-shadow: none; } Cette ligne est mise en commentaire pour la désactiver temporairement. */  
+.nav-element { transition: color .3s var(--ease-crisp), border-color .3s var(--ease-crisp); }
+
+.btn, .toggle-btn, .btn-logout, .btn-IA-trad, .btn-primary {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--line-copper);
+    border-radius: 4px;
+    box-shadow: none;
+    transition: background-color .3s var(--ease-crisp), border-color .3s var(--ease-crisp);
+}
+.btn-primary, .btn-IA-trad { border-color: var(--color-copper); }
+.btn:hover, .toggle-btn:hover, .btn-logout:hover, .btn-IA-trad:hover, .btn-primary:hover {
+    background: rgb(var(--rgb-copper) / .12);
+    border-color: var(--color-copper);
+    color: var(--color-text);
+    transform: none;
+    box-shadow: none;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus) !important;
+    outline-offset: 3px;
+}
+@media (min-width: 800px) {
+    .home-paths { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Remplace les dégradés plus génériques des cartes mises en avant. */
+.home-paths .card-link .card { background: var(--color-surface); border-color: var(--line-copper); }
+.home-paths .card-link:hover .card, .home-paths .card-link:focus-visible .card { background: var(--color-surface-raised); border-color: var(--color-copper); }
+.Index-title { font-weight: 400; }

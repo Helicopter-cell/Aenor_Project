@@ -100,18 +100,15 @@ PROMPT_CONTENTS: Dict[str, str] = {}
 PROMPT_SIGNATURES: Dict[str, str] = {}
 
 # --- Configuration du modèle Gemini ---
-# Remarque : la sélection du modèle dépend dynamiquement du flag PAIEMENT_ACTIVE.
-# Lorsque PAIEMENT_ACTIVE == True -> modèles 2.5 flash
-# Lorsque PAIEMENT_ACTIVE == False -> modèles 3.1 pro
-GEMINI_MODEL = 'gemini-3.1-pro-preview  '                      # Valeur par défaut (utilisée quand PAIEMENT_ACTIVE=False)
-GEMINI_MODEL_LEGACY = 'gemini-3.6-flash'                     # Valeur legacy par défaut
+# Le mode payant utilise Gemini 2.5 Flash et Flash Lite ; le mode standard utilise
+# GEMINI_MODEL et Gemini 3.5 Flash Lite.
+GEMINI_MODEL = 'gemini-3.1-pro-preview  '
+GEMINI_MODEL_LEGACY = 'gemini-3.6-flash'
 
 def get_current_models():
     """Retourne un tuple (model_principal, model_fallback) selon l'état de PAIEMENT_ACTIVE."""
-    # Mode Pay-as-you-go activé -> utiliser la famille 2.5 (payante)
     if PAIEMENT_ACTIVE:
         return ('gemini-2.5-flash', 'gemini-2.5-flash-lite')
-    # Mode désactivé -> utiliser la famille 3.6
     return (GEMINI_MODEL, 'gemini-3.5-flash-lite')
 
 """
@@ -669,8 +666,6 @@ def get_or_create_cache(
             return cache
 
     except Exception as exc:
-        # On journalise désormais le détail réel de l'exception pour pouvoir diagnostiquer
-        # une éventuelle limitation (Free Tier, seuil minimal de tokens, quota, etc.).
         logger.warning(
             f'{ORANGE}⚠ Cache Gemini non fonctionnel (direction={direction}), les requêtes '
             f'classiques vont donc être utilisées. Détail: {exc}{RESET}'
@@ -757,7 +752,6 @@ def _log_token_usage(response, response_time_ms: Optional[float] = None) -> None
     """Affiche les tokens et la latence d'un appel Gemini dans les logs."""
     usage = getattr(response, 'usage_metadata', None)
     
-    # Si la réponse n'a pas de métadonnées d'usage
     if not usage:
         logger.info(
             f'{JAUNE}| Latence Gemini: {response_time_ms / 1000:.2f} s |{RESET}'
@@ -1035,7 +1029,6 @@ def traduire_avec_gemini(
             )
 
 
-            # On récupère le texte brut de Gemini
             traduction_brute = getattr(response, 'text', str(response))
 
             if traduction_fiable:
@@ -1054,7 +1047,6 @@ def traduire_avec_gemini(
                 traduction = strip_number_markers(traduction)
             
             enregistrer_mots_non_traduits(traduction)
-            # Sauvegarde en fonction du sens : sauvegarder_traduction(francais, aenor)
             sauvegarder_traduction(texte_utilisateur, traduction, direction, traduction_fiable)
             if autoriser_apprentissage:
                 enregistrer_traduction_commentaire(texte_utilisateur, traduction, commentaire)
@@ -1099,7 +1091,6 @@ def traduire_avec_gemini(
                 provenance,
             )
             
-            # On récupère le texte brut de Gemini
             traduction_brute = getattr(response, 'text', str(response))
 
             if traduction_fiable:
@@ -1117,8 +1108,6 @@ def traduire_avec_gemini(
             elif direction == 'aenor2fr':
                 traduction = strip_number_markers(traduction)
             
-            # Le fallback legacy n'utilise pas de cache (aucun cached_content transmis),
-            # mais on journalise quand même prompt/réponse pour garder une visibilité complète.
             enregistrer_mots_non_traduits(traduction)
             sauvegarder_traduction(texte_utilisateur, traduction, direction, traduction_fiable)
             if autoriser_apprentissage:
@@ -1172,10 +1161,8 @@ def sauvegarder_traduction(francais, aenor, direction='fr2aenor', traduction_fia
     date_actuelle = datetime.now().isoformat(timespec="seconds")
 
     try:
-        # On se connecte à la base (le bloc 'with' gère la fermeture automatique)
         with sqlite3.connect(DB_FILE) as conn:
             cursor = conn.cursor()
-            # On insère une nouvelle ligne (les ? évitent les failles d'injection)
             cursor.execute(
                 "INSERT INTO traductions (input, output, date) VALUES (?, ?, ?)",
                 (francais, aenor, date_actuelle)
@@ -1187,7 +1174,7 @@ def sauvegarder_traduction(francais, aenor, direction='fr2aenor', traduction_fia
                          VALUES (?, ?, ?, ?, ?, ?)''',
                      (session['user_uuid'], francais, aenor, historique_direction, date_actuelle, int(traduction_fiable)),
             )
-            conn.commit() # Valide l'enregistrement
+            conn.commit()
 
         logger.info(f'{VERT}{UNDERLINE}✓ Traduction sauvegardée (SQLite).{RESET}')
 
@@ -1196,15 +1183,13 @@ def sauvegarder_traduction(francais, aenor, direction='fr2aenor', traduction_fia
 
 
 def _extract_json_text(s: str) -> str:
-    """Extraire le premier objet JSON trouvé dans une réponse texte (enlève les ``` éventuels)."""
+    """Isole le bloc entre la première accolade ouvrante et la dernière fermante."""
     if not s:
         return ''
     t = s.strip()
-    # Retire les blocs markdown ```json ou ```
     t = re.sub(r'```json', '```', t, flags=re.IGNORECASE)
     if t.startswith('```') and t.endswith('```'):
         t = t[3:-3].strip()
-    # Cherche le premier objet JSON
     start = t.find('{')
     end = t.rfind('}')
     if start != -1 and end != -1 and end > start:
@@ -1278,7 +1263,6 @@ Traduction proposée par l'élève : "{reponse_user}"'''
             )
 
             reponse_brute = getattr(response, 'text', str(response))
-            # tenter d'extraire JSON
             json_text = _extract_json_text(reponse_brute)
             try:
                 parsed = json.loads(json_text)
@@ -1301,7 +1285,6 @@ Traduction proposée par l'élève : "{reponse_user}"'''
                 continue
             break
 
-    # fallback legacy
     legacy_key = get_current_api_key()
     legacy_client = get_legacy_client(legacy_key)
     if legacy_client is not None and hasattr(legacy_client, 'GenerativeModel'):

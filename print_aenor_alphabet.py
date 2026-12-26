@@ -25,7 +25,6 @@ def extraire_lettres_aenor(chemin_fichier):
     explorer(lexique)
     return sorted(list(caracteres_uniques))
 
-# Demander à l'utilisateur de saisir le chemin d'accès directement dans la console
 chemin = "data/Lexique_ae_V2.json"
 
 lettres = extraire_lettres_aenor(chemin)

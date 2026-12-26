@@ -36,10 +36,8 @@ def admin():
         else:
             return render_template('admin_data.html', error='Mot de passe incorrect', authenticated=False)
 
-    # Si authentifié, afficher les données d'administration
     authenticated = bool(session.get('admin_authenticated'))
 
-    # Charger les configs actuelles
     try:
         with sqlite3.connect(DB_FILE) as conn:
             cur = conn.cursor()
@@ -56,23 +54,18 @@ def admin():
             row = cur.fetchone()
             print_global_prompt = (row[0] == '1') if row else service.PRINT_GLOBAL_PROMPT
 
-            # Metrics: requêtes par jour (last 7 days)
             cur.execute("SELECT date(timestamp) as day, COUNT(*) FROM api_logs WHERE timestamp >= date('now','-6 days') GROUP BY day ORDER BY day DESC")
             per_day = cur.fetchall()
 
-            # Metrics: requêtes par semaine
             cur.execute("SELECT strftime('%Y-%W', timestamp) as week, COUNT(*) FROM api_logs GROUP BY week ORDER BY week DESC LIMIT 8")
             per_week = cur.fetchall()
 
-            # Répartition par provenance
             cur.execute('SELECT provenance, COUNT(*) FROM api_logs GROUP BY provenance')
             prov = cur.fetchall()
 
-            # IP stats
             cur.execute('SELECT ip, visits, last_seen FROM ip_visits ORDER BY visits DESC LIMIT 200')
             ip_stats = cur.fetchall()
 
-            # Translations pagination (strictly 10 rows per page)
             page = max(1, int(request.args.get('page', 1))) if request.args.get('page') else 1
             per_page = 10
             cur.execute('SELECT COUNT(*) FROM traductions')
@@ -94,7 +87,7 @@ def admin():
             ''')
             exercise_history = cur.fetchall()
 
-            # Recent API logs feed both the charts and the compact log table.
+            # Ces journaux alimentent le tableau récent et les graphiques de l'administration.
             cur.execute('''
                   SELECT timestamp, provenance, response_time_ms, status, tokens,
                       prompt_tokens, cached_tokens, response_tokens, traduction_fiable

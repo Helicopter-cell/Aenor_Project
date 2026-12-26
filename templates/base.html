@@ -69,11 +69,9 @@
         <a href="/scenario" class="nav-element" {% if request.path == '/scenario' %}aria-current="page"{% endif %}>Scénario</a>
         <a href="{{ url_for('main.commentaires') }}" class="nav-element" {% if request.path == url_for('main.commentaires') %}aria-current="page"{% endif %}>Vos retours</a>
         <a href="/obj_project" class="nav-element" {% if request.path == '/obj_project' %}aria-current="page"{% endif %}>Objectifs du projet</a>
-        <a href="/admin" class="nav-element" data-no-swup {% if request.path == '/admin' %}aria-current="page"{% endif %}>Admin</a>
     </nav>
 </header>
 
-<!-- CONTENU -->
 <main id="main-content" class="container transition-content" tabindex="-1">
     {% block content %}{% endblock %}
 </main>
